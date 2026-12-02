@@ -57,18 +57,104 @@ impl ContactBook {
         }
     }
 }
-fn search_contact(&self , name: &str){
-    for contact in &self.contacts {
-        let Contact_name = match contact {
-            Contact::Person(person) =>{
-                &person.name;
+fn search_contact(&self, name: &str) {
+    let mut found = false;
 
-            }
-            Contact::Company(company) => {
-                &company.name;
-            }
+    for contact in &self.contacts {
+        let contact_name = match contact {
+            Contact::Person(person) => &person.name,
+            Contact::Company(company) => &company.name,
         };
+
+        if contact_name.to_lowercase().contains(&name.to_lowercase()) {
+            match contact {
+                Contact::Person(person) => {
+                    println!(
+                        "Person: ID: {}, Name: {}, Phone: {}",
+                        person.id, person.name, person.phone
+                    );
+                }
+                Contact::Company(company) => {
+                    println!(
+                        "Company: ID: {}, Name: {}, Phone: {}",
+                        company.id, company.name, company.phone
+                    );
+                }
+            }
+
+            found = true;
+        }
     }
 
+    if !found {
+        println!("No contacts found.");
+    }
+}
+fn edit_contact(&mut self, id: u32, new_name: String, new_phone: String) {
+    for contact in &mut self.contacts {
+        match contact {
+            Contact::Person(person) => {
+                if person.id == id {
+                    person.name = new_name;
+                    person.phone = new_phone;
+                    println!("Contact updated successfully!");
+                    return;
+                }
+            }
+
+            Contact::Company(company) => {
+                if company.id == id {
+                    company.name = new_name;
+                    company.phone = new_phone;
+                    println!("Contact updated successfully!");
+                    return;
+                }
+            }
+        }
+    }
+
+    println!("Contact not found!");
+}
+fn delete_contact(&mut self, id: u32) {
+    let initial_len = self.contacts.len();
+
+    self.contacts.retain(|contact| {
+        match contact {
+            Contact::Person(person) => person.id != id,
+            Contact::Company(company) => company.id != id,
+        }
+    });
+
+    if self.contacts.len() < initial_len {
+        println!("Contact deleted successfully!");
+    } else {
+        println!("Contact not found!");
+    }
+}
+fn add_to_favorite(&mut self, id: u32) {
+    for contact in &mut self.contacts {
+        match contact {
+            Contact::Person(person) => {
+                if person.id == id {
+                    if person.is_favorite {
+                        println!("Contact is already a favorite!");
+                    } else {
+                        person.is_favorite = true;
+                        println!("Contact added to favorites successfully!");
+                    }
+                    return;
+                }
+            }
+
+            Contact::Company(company) => {
+                if company.id == id {
+                    println!("Companies cannot be added to favorites!");
+                    return;
+                }
+            }
+        }
+    }
+
+    println!("Contact not found!");
 }
 }
