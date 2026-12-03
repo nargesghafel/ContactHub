@@ -1,3 +1,4 @@
+use std::io::{self, Write};
 fn main() {
     
 }
@@ -157,4 +158,58 @@ fn add_to_favorite(&mut self, id: u32) {
 
     println!("Contact not found!");
 }
+fn remove_from_favorite(&mut self, id: u32) {
+    for contact in &mut self.contacts {
+        match contact {
+            Contact::Person(person) => {
+                if person.id == id {
+                    if person.is_favorite {
+                        person.is_favorite = false;
+                        println!("Contact removed from favorites successfully!");
+                    } else {
+                        println!("Contact is not in favorites!");
+                    }
+                    return;
+                }
+            }
+
+            Contact::Company(company) => {
+                if company.id == id {
+                    println!("Companies cannot be removed from favorites!");
+                    return;
+                }
+            }
+        }
+    }
+
+    println!("Contact not found!");
+}
+}
+fn read_input(prompt: &str) -> io::Result<String> {
+    print!("{}", prompt);
+    io::stdout().flush()?;
+
+    let mut input = String::new();
+    let bytes = io::stdin().read_line(&mut input)?;
+
+    if bytes == 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            "Input stream closed",
+        ));
+    }
+
+    Ok(input.trim().to_string())
+}
+
+fn read_id(prompt: &str) -> io::Result<Option<u32>> {
+    let input = read_input(prompt)?;
+
+    match input.parse::<u32>() {
+        Ok(id) => Ok(Some(id)),
+        Err(_) => {
+            println!("Invalid ID! Please enter a number.");
+            Ok(None)
+        }
+    }
 }
